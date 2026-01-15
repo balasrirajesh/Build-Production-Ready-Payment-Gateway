@@ -1,12 +1,21 @@
-FROM maven:3.8.4-openjdk-17-slim AS build
+# backend/Dockerfile.worker
+
+# Stage 1: Build (Using Eclipse Temurin JDK for Maven)
+FROM maven:3.9-eclipse-temurin-17-alpine AS build
 WORKDIR /app
+
+# Copy configuration
 COPY pom.xml .
-RUN mvn dependency:go-offline
+# Copy source code
 COPY src ./src
+
+# Build the JAR (skipping tests to save time)
 RUN mvn package -DskipTests
 
-FROM openjdk:17-slim
+# Stage 2: Runtime (Using Eclipse Temurin JRE)
+FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
-# This runs the WorkerMain class
+COPY --from=build /app/target/*-jar-with-dependencies.jar app.jar
+
+# Run the Worker
 CMD ["java", "-cp", "app.jar", "com.gateway.WorkerMain"]
