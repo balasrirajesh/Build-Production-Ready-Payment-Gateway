@@ -7,6 +7,7 @@ import Redis from 'ioredis'; // Added for Status Endpoint
 // Import Routes
 import orderRoutes from './routes/orderRoutes';
 import paymentRoutes from './routes/paymentRoutes';
+import refundRoutes from './routes/refundRoutes';
 
 dotenv.config();
 
@@ -15,6 +16,8 @@ const PORT = process.env.PORT || 8000;
 
 app.use(express.json());
 app.use(cors());
+
+
 
 // --- Database Init ---
 const initDB = async () => {
@@ -168,6 +171,7 @@ app.get('/api/v1/test/jobs/status', async (req, res) => {
 // 4. API V1 Routes
 app.use('/api/v1/orders', orderRoutes);
 app.use('/api/v1/payments', paymentRoutes);
+app.use('/api/v1/refunds', refundRoutes); // Add this line
 
 // Start Server
 initDB().then(() => {

@@ -1,15 +1,22 @@
 import { Router } from 'express';
-import { createPayment, createPaymentPublic, getPayment, getAllPayments } from '../controllers/PaymentController';
+import { createPayment, createPaymentPublic, getPayment, getAllPayments, capturePayment } from '../controllers/PaymentController';
+import { createRefund } from '../controllers/RefundController'; // Import createRefund
 import { authenticate } from '../middleware/auth';
 
 const router = Router();
 
-// Public Route (Checkout Page)
+// Public
 router.post('/public', createPaymentPublic);
 
-// Authenticated Routes
+// Private
 router.post('/', authenticate, createPayment);
+router.get('/', getAllPayments);
 router.get('/:id', authenticate, getPayment);
-router.get('/', getAllPayments); // Dashboard List
+
+// New: Capture
+router.post('/:id/capture', authenticate, capturePayment);
+
+// New: Refund Creation (POST /payments/:id/refunds)
+router.post('/:payment_id/refunds', authenticate, createRefund);
 
 export default router;
