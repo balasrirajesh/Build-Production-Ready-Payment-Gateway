@@ -35,15 +35,25 @@
 
 
 
-
 import { Router } from 'express';
-import { createPayment, createPaymentPublic, getPayment, getAllPayments, capturePayment } from '../controllers/PaymentController';
+import { 
+  createPayment, 
+  createPaymentPublic, 
+  getPayment, 
+  getPaymentPublic, // Add this export
+  getAllPayments, 
+  capturePayment 
+} from '../controllers/PaymentController';
 import { createRefund } from '../controllers/RefundController';
 import { authenticate } from '../middleware/auth';
 
 const router = Router();
 
+// Public Routes (No Auth required for Checkout Page)
 router.post('/public', createPaymentPublic);
+router.get('/:id/public', getPaymentPublic); // New Public Status Route
+
+// Private Routes (Merchant Auth required)
 router.post('/', authenticate, createPayment);
 router.get('/', authenticate, getAllPayments);
 router.get('/:id', authenticate, getPayment);
