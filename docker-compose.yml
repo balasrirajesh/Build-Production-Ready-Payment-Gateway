@@ -37,10 +37,6 @@ services:
       DATABASE_URL: postgresql://gateway_user:gateway_pass@postgres:5432/payment_gateway
       REDIS_URL: redis://redis:6379
       PORT: 8000
-      TEST_MERCHANT_EMAIL: test@example.com
-      TEST_API_KEY: key_test_abc123
-      TEST_API_SECRET: secret_test_xyz789
-      # Async Logic Flags
       TEST_MODE: "true"
       TEST_PAYMENT_SUCCESS: "true"
       TEST_PROCESSING_DELAY: "500"
@@ -52,13 +48,12 @@ services:
 
   worker:
     build:
-      context: ./backend
-      dockerfile: Dockerfile.worker
+      context: ./backend # Uses the same Node.js build as API
     container_name: gateway_worker
+    command: ["npm", "run", "worker"] # Runs the TS worker script
     environment:
       DATABASE_URL: postgresql://gateway_user:gateway_pass@postgres:5432/payment_gateway
       REDIS_URL: redis://redis:6379
-      # Worker Configuration
       TEST_MODE: "true"
       WEBHOOK_RETRY_INTERVALS_TEST: "true"
     depends_on:
@@ -66,7 +61,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      api: # Wait for API to ensure DB migrations might be ready (optional but safer)
+      api:
         condition: service_started
 
   dashboard:
