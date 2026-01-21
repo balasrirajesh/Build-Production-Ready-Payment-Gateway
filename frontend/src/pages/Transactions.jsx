@@ -165,7 +165,7 @@ function Transactions() {
     const apiSecret = "secret_test_xyz789";
 
     const fetchTx = async () => {
-        const res = await fetch('http://localhost:8000/api/v1/payments', {
+        const res = await fetch(`http://localhost:8000/api/v1/payments?_=${Date.now()}`, {
             headers: { 'x-api-key': apiKey, 'x-api-secret': apiSecret }
         });
         const data = await res.json();
@@ -177,12 +177,35 @@ function Transactions() {
     const handleRefund = async (id, amt) => {
         const reason = prompt("Enter reason:");
         if (!reason) return;
-        const res = await fetch(`http://localhost:8000/api/v1/payments/${id}/refunds`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'x-api-secret': apiSecret },
-            body: JSON.stringify({ amount: amt, reason })
-        });
-        if (res.ok) { alert("Refund initiated!"); fetchTx(); }
+
+        // 1. Immediate Pending State
+        setTransactions(prev => prev.map(t => t.id === id ? { ...t, status: 'pending' } : t));
+
+        try {
+            const res = await fetch(`http://localhost:8000/api/v1/payments/${id}/refunds`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'x-api-secret': apiSecret },
+                body: JSON.stringify({ amount: amt, reason })
+            });
+
+            if (res.ok) {
+                // 2. Wait 2s then Success Alert & Refunded State
+                setTimeout(() => {
+                    alert("Success");
+                    setTransactions(prev => prev.map(t => t.id === id ? { ...t, status: 'refunded' } : t));
+                    fetchTx();
+                }, 2000);
+            } else {
+                // Revert to Success (or previous state) if failed
+                const err = await res.json();
+                alert(`Failed: ${err.error?.description || "Unknown Error"}`);
+                fetchTx(); // Re-fetch to restore true state
+            }
+        } catch (e) {
+            console.error(e);
+            alert("Network Error");
+            fetchTx();
+        }
     };
 
     const theme = { primary: '#1e293b', accent: '#3b82f6' };
@@ -204,15 +227,15 @@ function Transactions() {
     return (
         <div style={styles.wrapper}>
             <div style={styles.sidebar}>
-                <div style={{fontSize: '22px', fontWeight: '800', marginBottom: '40px', letterSpacing: '1px'}}>GATEWAY</div>
+                <div style={{ fontSize: '22px', fontWeight: '800', marginBottom: '40px', letterSpacing: '1px' }}>GATEWAY</div>
                 <Link to="/dashboard" style={styles.navLink}>Dashboard</Link>
-                <Link to="/dashboard/transactions" style={{...styles.navLink, ...styles.navActive}}>Transactions</Link>
+                <Link to="/dashboard/transactions" style={{ ...styles.navLink, ...styles.navActive }}>Transactions</Link>
                 <Link to="/dashboard/webhooks" style={styles.navLink}>Webhooks</Link>
             </div>
             <div style={styles.main}>
-                <h1 style={{marginBottom: '30px'}}>Transaction History</h1>
+                <h1 style={{ marginBottom: '30px' }}>Transaction History</h1>
                 <table style={styles.table}>
-                    <thead style={{background: '#f8fafc'}}>
+                    <thead style={{ background: '#f8fafc' }}>
                         <tr>
                             <th style={styles.td}>Payment ID</th>
                             <th style={styles.td}>Amount</th>
@@ -227,7 +250,7 @@ function Transactions() {
                                 <td style={styles.td}>₹{t.amount}</td>
                                 <td style={styles.td}><span style={styles.badge(t.status)}>{t.status}</span></td>
                                 <td style={styles.td}>
-                                    {t.status === 'success' && <button onClick={() => handleRefund(t.id, t.amount)} style={{padding: '6px 12px', cursor: 'pointer', borderRadius: '6px', border: '1px solid #ddd'}}>Refund</button>}
+                                    {t.status === 'success' && <button onClick={() => handleRefund(t.id, t.amount)} style={{ padding: '6px 12px', cursor: 'pointer', borderRadius: '6px', border: '1px solid #ddd' }}>Refund</button>}
                                 </td>
                             </tr>
                         ))}

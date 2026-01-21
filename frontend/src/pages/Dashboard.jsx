@@ -229,7 +229,7 @@ const Dashboard = () => {
       body: JSON.stringify({ amount, currency: "INR" })
     });
     const data = await res.json();
-    if (res.ok) window.location.href = `http://localhost:3001?order_id=${data.id}`;
+    if (res.ok) window.location.href = `http://localhost:3001/index.html?order_id=${data.id}`;
     else { alert("Error"); setLoading(false); }
   };
 
@@ -247,25 +247,26 @@ const Dashboard = () => {
   return (
     <div style={styles.wrapper}>
       <div style={styles.sidebar}>
-        <div style={{fontSize: '22px', fontWeight: '800', marginBottom: '40px', letterSpacing: '1px'}}>GATEWAY</div>
-        <Link to="/dashboard" style={{...styles.navLink, ...styles.navActive}}>Dashboard</Link>
+        <div style={{ fontSize: '22px', fontWeight: '800', marginBottom: '40px', letterSpacing: '1px' }}>GATEWAY</div>
+        <Link to="/dashboard" style={{ ...styles.navLink, ...styles.navActive }}>Dashboard</Link>
         <Link to="/dashboard/transactions" style={styles.navLink}>Transactions</Link>
         <Link to="/dashboard/webhooks" style={styles.navLink}>Webhooks</Link>
+        <Link to="/dashboard/docs" style={styles.navLink}>Docs</Link>
       </div>
 
       <div style={styles.main}>
         <h1>Dashboard Overview</h1>
         <div style={styles.grid}>
           <div style={styles.card}><h5>Total Payments</h5><h2>{stats.count}</h2></div>
-          <div style={styles.card}><h5>Net Volume</h5><h2 style={{color: '#10b981'}}>₹{stats.totalAmount.toLocaleString()}</h2></div>
-          <div style={styles.card}><h5>Success Rate</h5><h2 style={{color: theme.accent}}>{stats.successRate}%</h2></div>
+          <div style={styles.card}><h5>Net Volume</h5><h2 style={{ color: '#10b981' }}>₹{stats.totalAmount.toLocaleString()}</h2></div>
+          <div style={styles.card}><h5>Success Rate</h5><h2 style={{ color: theme.accent }}>{stats.successRate}%</h2></div>
         </div>
 
         <div style={styles.card}>
           <h3>⚡ Quick Checkout Generator</h3>
-          <form onSubmit={handleProceedToPay} style={{display: 'flex', gap: '15px', marginTop: '20px'}}>
-            <input type="number" value={amount} onChange={e => setAmount(e.target.value)} style={{padding: '12px', borderRadius: '8px', border: '1px solid #ddd', flex: 1}} />
-            <button type="submit" style={{padding: '12px 25px', background: theme.accent, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer'}} disabled={loading}>
+          <form onSubmit={handleProceedToPay} style={{ display: 'flex', gap: '15px', marginTop: '20px' }}>
+            <input type="number" value={amount} onChange={e => setAmount(e.target.value)} style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ddd', flex: 1 }} />
+            <button type="submit" style={{ padding: '12px 25px', background: theme.accent, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer' }} disabled={loading}>
               {loading ? "Redirecting..." : "Proceed to Pay →"}
             </button>
           </form>

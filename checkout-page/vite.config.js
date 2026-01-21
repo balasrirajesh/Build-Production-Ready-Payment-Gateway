@@ -11,5 +11,7 @@ export default defineConfig({
     host: true,  // Needed for Docker
     strictPort: true,
     port: 3001,  // FORCE port 3001
-  }
+  },
+  base: '/',
+  appType: 'spa'
 })

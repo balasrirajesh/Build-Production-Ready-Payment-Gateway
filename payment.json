@@ -1,0 +1,7 @@
+{
+    "order_id": "order_ffj8oqa65lb",
+    "amount": 500,
+    "currency": "INR",
+    "method": "upi",
+    "vpa": "test@upi"
+}

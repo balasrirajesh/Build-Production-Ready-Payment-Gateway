@@ -63,6 +63,25 @@ function App() {
             setStatus('failed');
         }
     };
+    // --- POST MESSAGE LOGIC ---
+    useEffect(() => {
+        // Only send messages if embedded
+        const isEmbedded = query.get('embedded') === 'true';
+        if (!isEmbedded) return;
+
+        if (status === 'success') {
+            window.parent.postMessage({
+                type: 'payment_success',
+                data: { paymentId, orderId }
+            }, '*');
+        } else if (status === 'failed') {
+            window.parent.postMessage({
+                type: 'payment_failed',
+                data: { orderId, error: "Payment declined" }
+            }, '*');
+        }
+    }, [status, paymentId, orderId, query]);
+
     // --- STYLES ---
     const styles = {
         wrapper: {

@@ -110,11 +110,11 @@ const processPaymentLogic = async (req: Request, res: Response, isPublic: boolea
 
     // 1. Idempotency Check (Only for private routes)
     if (idempotencyKey && !isPublic && merchantIdHeader) {
-        const cached = await query(
-            "SELECT response FROM idempotency_keys WHERE key=$1 AND merchant_id=$2 AND expires_at > NOW()", 
-            [idempotencyKey, merchantIdHeader]
-        );
-        if (cached.rows.length > 0) return res.status(201).json(cached.rows[0].response);
+      const cached = await query(
+        "SELECT response FROM idempotency_keys WHERE key=$1 AND merchant_id=$2 AND expires_at > NOW()",
+        [idempotencyKey, merchantIdHeader]
+      );
+      if (cached.rows.length > 0) return res.status(201).json(cached.rows[0].response);
     }
 
     const oCheck = await query("SELECT * FROM orders WHERE id=$1", [order_id]);
@@ -145,10 +145,10 @@ const processPaymentLogic = async (req: Request, res: Response, isPublic: boolea
 
     // 5. Cache for Idempotency
     if (idempotencyKey && !isPublic && merchantIdHeader) {
-        await query(
-            "INSERT INTO idempotency_keys (key, merchant_id, response, expires_at) VALUES ($1, $2, $3, NOW() + INTERVAL '24 hours')",
-            [idempotencyKey, merchantIdHeader, responseBody]
-        );
+      await query(
+        "INSERT INTO idempotency_keys (key, merchant_id, response, expires_at) VALUES ($1, $2, $3, NOW() + INTERVAL '24 hours')",
+        [idempotencyKey, merchantIdHeader, responseBody]
+      );
     }
     res.status(201).json(responseBody);
   } catch (error) {
@@ -166,20 +166,21 @@ export const getPayment = async (req: Request, res: Response) => {
 };
 
 export const getAllPayments = async (req: Request, res: Response) => {
-    const result = await query('SELECT * FROM payments ORDER BY created_at DESC');
-    res.json(result.rows);
+  res.setHeader('Cache-Control', 'no-store');
+  const result = await query('SELECT * FROM payments ORDER BY created_at DESC');
+  res.json(result.rows);
 };
 
 export const capturePayment = async (req: Request, res: Response) => {
-    await query("UPDATE payments SET captured=TRUE, updated_at=NOW() WHERE id=$1", [req.params.id]);
-    const result = await query("SELECT * FROM payments WHERE id=$1", [req.params.id]);
-    res.json(result.rows[0]);
+  await query("UPDATE payments SET captured=TRUE, updated_at=NOW() WHERE id=$1", [req.params.id]);
+  const result = await query("SELECT * FROM payments WHERE id=$1", [req.params.id]);
+  res.json(result.rows[0]);
 };
 // Add this function to your existing exports
 export const getPaymentPublic = async (req: Request, res: Response) => {
   try {
     const result = await query(
-      'SELECT id, status, amount, currency FROM payments WHERE id=$1', 
+      'SELECT id, status, amount, currency FROM payments WHERE id=$1',
       [req.params.id]
     );
     if (result.rows.length === 0) return res.status(404).json({ error: "Not Found" });

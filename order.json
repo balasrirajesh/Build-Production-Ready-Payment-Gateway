@@ -1,0 +1,12 @@
+{
+    "currency": "INR",
+    "amount": 500,
+    "items": [
+        {
+            "id": "item_1",
+            "amount": 500,
+            "currency": "INR",
+            "name": "Test Item"
+        }
+    ]
+}
